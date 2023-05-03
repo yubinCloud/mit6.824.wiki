@@ -81,4 +81,25 @@ map function 与 reduce function 是通过 golang 的插件机制来被 MapReduc
 
 当 worker 接收到 reduce task 后，这个 worker 也就成了一个 reducer，它读取所有要交给它的中间结果，然后调用 reducef 得到最终结果，并将最终结果写入到 `mr-out-X` 文件中，这里的 X 是 reducer 的 ID。
 
-### 3.3 Coordinator 所维护的状态
+### 3.3 重要的 struct
+
+#### 3.3.1 Task struct
+
+Task 表示 coordinator 中要分配下去的 task 类：
+
+```go
+type Task struct {
+	TaskType        string    // task 的类型：mapper、reducer、empty 和 terminate 之一
+	TaskId          int       // 负责完成这个 task 的 mapper 或 reducer 的 ID
+	filename        string    // task 输入的文件名
+	assignBeginTime time.Time // task 分配下去的时间
+}
+```
+
+#### 3.3.2 Coordinator struct
+
+这个 struct 中存储了 coordinator 所需要维护的信息，主要包括：
+
+- mutex：由于 worker 通过 RPC 调用 coordinator 时，会出现并发访问这个共享资源的问题，因此需要使用 mutex 来保护资源；
+- mapper 与 reducer 的数量
+- tasks：包括所有的 map tasks 和 reduce tasks，以及它们的状态：idle、in-progress 和 completed。
