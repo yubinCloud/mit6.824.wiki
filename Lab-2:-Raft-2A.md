@@ -22,7 +22,7 @@ ok  	6.5840/raft	16.265s
 
 最好提前加一个 `-race` 的 flag 来检测 data race：`go test -run 2A -race`。
 
-<font color="#dd0000"><strong>踩坑：</strong>当有多个 goroutine 可能对同一共享变量进行**读写**时，一定要通过 mutex 来保护对其的访问，无论是读还是写。</font>如果一个共享变量总是只读的，那就不需要 mutex 保护了。
+❗**踩坑**：当有多个 goroutine 可能对同一共享变量进行**读写**时，一定要通过 mutex 来保护对其的访问，无论是读还是写。如果一个共享变量总是只读的，那就不需要 mutex 保护了。
 
 ## 2. 实现思路
 
